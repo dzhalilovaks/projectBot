@@ -1,0 +1,23 @@
+{
+  "name": "ov-project-bot",
+  "version": "0.1.0",
+  "description": "Проверка проектов вентиляции и кондиционирования",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.100",
+    "better-sqlite3": "^12.6.2",
+    "dotenv": "^17.3.1",
+    "node-cron": "^4.2.1",
+    "pdfjs-dist": "5.7.284",
+    "telegraf": "^4.16.3",
+    "xlsx": "^0.18.5"
+  }
+}

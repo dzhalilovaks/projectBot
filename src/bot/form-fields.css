@@ -1,0 +1,153 @@
+.form-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 7px;
+  margin: 0;
+  color: var(--ink);
+}
+
+.form-field .field-label {
+  min-width: 0;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.form-field .field-number {
+  margin-inline-end: .3em;
+  color: var(--muted);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.form-field :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+
+.form-field textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.form-field :is(input:not([type="checkbox"]), select, textarea):hover,
+.field-option:hover {
+  border-color: var(--muted);
+}
+
+.form-field :is(input:not([type="checkbox"]), select, textarea):focus-visible,
+.field-option:has(input:focus-visible) {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field-select,
+.field-measure {
+  position: relative;
+  display: block;
+}
+
+.form-field .field-select select {
+  padding-inline-end: 32px;
+  appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.field-select select:has(option[value=""]:checked) {
+  color: var(--muted);
+}
+
+.field-select select option {
+  color: var(--ink);
+}
+
+.field-select::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  right: 15px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  pointer-events: none;
+}
+
+.form-field .field-measure input {
+  padding-inline-end: 48px;
+}
+
+.field-unit {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: .8125rem;
+  pointer-events: none;
+}
+
+.form-field--multi {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.form-field--multi legend {
+  max-width: 100%;
+  padding: 0;
+}
+
+.field-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.field-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  font-size: .875rem;
+  cursor: pointer;
+}
+
+.field-option:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, white);
+}
+
+.field-option input[type="checkbox"] {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}

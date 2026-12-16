@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Техническое задание · Проект № 42</title><style>:root {
+  --ink: #172f36;
+  --muted: #526576;
+  --line: #b9c9d8;
+  --accent: #487FB8;
+  --edge: #d3dee8;
+  --mono: 'Cascadia Mono', Consolas, monospace;
+  color: var(--ink);
+  background: #f4f7fa;
+  font: 16px/1.5 'Segoe UI', system-ui, sans-serif;
+  scrollbar-gutter: stable;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+.container { width: min(1296px, calc(100% - clamp(40px, 8vw, 128px))); margin-inline: auto }
+.topbar { background: #264b6e; color: #f5f8fc }
+.bar-content,.identity,.project-meta,.panel-head { display: flex; align-items: center }
+.bar-content { justify-content: space-between; min-height: 60px; gap: 16px }
+.identity img { display:block; width:auto; height:36px }
+.mark { border: 1px solid #9fc5af; color: #c9efcc; border-radius: 5px; padding: 2px 6px; font: bold 16px/1.45 var(--mono) }
+.project-meta { gap: 16px; font: 13px/1.5 var(--mono) }
+.mode { font: 13px/1.5 'Segoe UI', sans-serif; color: #c1d9cb; padding-right: 16px; border-right: 1px solid #5a7970 }
+.intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 38px 0 32px; border-bottom: 1px solid var(--edge) }
+h1,h2,h3,p { margin: 0 }
+h1 { font-size: clamp(32px,3.8vw,54px); line-height: 1.12; font-weight: 620; letter-spacing: -.045em }
+.intro p { margin-top: 10px; font-size: 16px; color: var(--muted) }
+.drawing { position: relative; overflow: hidden; width: clamp(105px,15vw,220px); height: 80px; flex: none; background-image: radial-gradient(#abbdaf .85px, transparent .85px); background-size: 8px 8px }
+.drawing i { width: 76%; height: 25px; border: 2px solid #5a947c; border-radius: 0 24px 0 22px; background: #eff5ee; transform: skewX(-39deg); position: absolute; top: 8px; left: 12% }
+.drawing i:nth-child(2) { top: 27px }
+.drawing i:nth-child(3) { top: 46px }
+.workspace { display: grid; grid-template-columns: clamp(186px,18vw,232px) minmax(0,1fr); align-items: start; gap: clamp(22px,3vw,48px); padding: 28px 0 64px }
+.workspace main, .workspace aside { min-width: 0 }
+.workspace aside { position: sticky; top: 24px; }
+nav h2 { font-size: 13px; font-weight: 650; color: var(--muted); margin: 4px 12px 12px }
+nav a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; margin: 3px 0; border-radius: 6px; text-decoration: none; color: #3e554e; font-size: 14px; font-weight: 500 }
+nav a:hover { background: #eaf1f7 }
+nav a[aria-current] { color: #315f8a; background: #e2edf7; box-shadow: inset 3px 0 var(--accent); font-weight: 650 }
+.nav-index { color: var(--accent); min-width: 19px; text-align: center; font: 12px var(--mono) }
+.panel,.submit-panel { background: #fff; border: 1px solid var(--edge); border-radius: 12px; margin-bottom: 20px; scroll-margin-top: 20px }
+.panel-head { gap: 12px; padding: 19px 26px; border-bottom: 1px solid #e3eaf1; }
+h2 { font-size: 22px; line-height: 1.3; font-weight: 620; letter-spacing: -.025em }
+.section-number,.contact-icon { display: inline-grid; place-content: center; width: 32px; height: 32px; flex: none; border-radius: 7px; color: #315f8a; background: #e7f0f8; font: 14px var(--mono) }
+.contact-icon::before,.contact-icon::after { content: ''; margin: auto; border: 1.6px solid currentColor }
+.contact-icon::before { width: 6px; height: 6px; border-radius: 50% }
+.contact-icon::after { border-radius: 7px 7px 2px 2px; margin-top: 2px; width: 13px; height: 5px }
+.panel-body { padding: 20px 26px 26px }
+.field-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 22px }
+.field-grid .wide { grid-column: 1/-1 }
+#object .field-grid { grid-template-columns: repeat(6,minmax(0,1fr)) }
+#object .form-field { grid-column: span 2 }
+#object :is([data-field="address"],[data-field="stage"]) { grid-column: span 3 }
+h3 { font-size: 16px; font-weight: 650; margin-bottom: 16px }
+.panel-body > h3:not(:first-child) { border-top: 1px solid #dfe7ef; padding-top: 24px; margin-top: 26px }
+h3 small { font: 13px var(--mono); color: var(--muted) }
+.room-table { border: 1px solid var(--edge); border-radius: 8px; overflow: hidden }
+.room-head,.room-row { display: grid; grid-template-columns: .65fr 1.4fr .75fr 1.6fr 32px; gap: 8px; align-items: center; padding: 9px 12px }
+.room-head { background: #edf3f8; color: var(--muted); font-size: 13px }
+.room-row { border-top: 1px solid #e1e9f0 }
+.room-row label span { display: none }
+.room-row input { min-width: 0; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 5px; font: inherit }
+button { font: inherit; cursor: pointer }
+.remove { border: 0; background: transparent; padding: 0; width: 32px; height: 32px; font-size: 21px; color: #5b6864 }
+.room-add { border: 1px solid var(--line); background: white; border-radius: 6px; padding: 7px 12px; margin-top: 12px; color: var(--accent); font-weight: 600 }
+.submit-panel { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap: 12px 18px; padding: 20px 26px }
+.submit-panel p { flex: 1 1 240px; color: var(--muted); font-size: 14px }
+button[type="submit"] { padding: 11px 20px; color: white; background: var(--accent); border: 0; border-radius: 7px; font-weight: 600 }
+button:hover { filter: brightness(.94) }
+button:disabled { opacity: .65; cursor: default }
+#message:not(:empty) { flex: 0 0 100%; color: var(--ink) }
+#message:empty { display: none }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+.skip { position: absolute; left: 10px; top: -100px; z-index: 3; background: white; padding: 10px }
+.skip:focus { top: 10px }
+@media (max-width: 1020px) {
+  #object .field-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  #object .field-grid .form-field { grid-column: auto }
+  #object .field-grid [data-field="stage"] { grid-column: 1/-1 }
+}
+@media (max-width: 760px) {
+  .container { width: calc(100% - 32px) }
+  .workspace { grid-template-columns: minmax(0,1fr); gap: 16px; padding-top: 16px }
+  .workspace aside { position: static }
+  nav { display:flex; flex-wrap:wrap; gap:4px }
+  nav h2 { width:100%; margin-left:0 }
+  nav a { font-size: 13px; padding: 6px 9px; margin: 0; background:white }
+  .nav-index,.drawing { display:none }
+  .intro { padding: 24px 0 }
+  .project-meta { gap: 8px }
+  .mode { display:none }
+  .panel-head,.panel-body,.submit-panel { padding: 16px }
+}
+@media (max-width: 560px) {
+  .field-grid,#object .field-grid { grid-template-columns: 1fr }
+  .room-head { display:none }
+  .room-row { grid-template-columns: 1fr 1fr }
+  .room-row label span { display:block; font-size:12px; color:var(--muted) }
+  .remove { justify-self:end; grid-column:1/-1 }
+  .identity { font-size:14px; gap:8px }
+  h2 { font-size:20px }
+}
+
+.form-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 7px;
+  margin: 0;
+  color: var(--ink);
+}
+
+.form-field .field-label {
+  min-width: 0;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.form-field .field-number {
+  margin-inline-end: .3em;
+  color: var(--muted);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.form-field :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+
+.form-field textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.form-field :is(input:not([type="checkbox"]), select, textarea):hover,
+.field-option:hover {
+  border-color: var(--muted);
+}
+
+.form-field :is(input:not([type="checkbox"]), select, textarea):focus-visible,
+.field-option:has(input:focus-visible) {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field-select,
+.field-measure {
+  position: relative;
+  display: block;
+}
+
+.form-field .field-select select {
+  padding-inline-end: 32px;
+  appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.field-select select:has(option[value=""]:checked) {
+  color: var(--muted);
+}
+
+.field-select select option {
+  color: var(--ink);
+}
+
+.field-select::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  right: 15px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  pointer-events: none;
+}
+
+.form-field .field-measure input {
+  padding-inline-end: 48px;
+}
+
+.field-unit {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: .8125rem;
+  pointer-events: none;
+}
+
+.form-field--multi {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.form-field--multi legend {
+  max-width: 100%;
+  padding: 0;
+}
+
+.field-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.field-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  font-size: .875rem;
+  cursor: pointer;
+}
+
+.field-option:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, white);
+}
+
+.field-option input[type="checkbox"] {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+</style></head>
+<body><a class="skip" href="#object">К заполнению формы</a>
+<header class="topbar"><div class="container bar-content"><div class="identity"><img src="data:image/svg+xml;base64,PHN2ZyBpZD0i0KHQu9C+0LlfMSIgZGF0YS1uYW1lPSLQodC70L7QuSAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjMuMyA4OS4wNCI+PGRlZnM+PHN0eWxlPi5jbHMtMXtmaWxsOiMzMzM7fS5jbHMtMntmaWxsOiMyOThjZTI7fTwvc3R5bGU+PC9kZWZzPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTM1LjM1LDEwMi40NVY5Ni44NGgxLjU2YTkuMjEsOS4yMSwwLDAsMCwxLjMyLTMuNTQsMzcuMTQsMzcuMTQsMCwwLDAsLjQxLTYuMTJoOS41NHY5LjY2aDIuMDd2NS42MUg0Ny43N1Y5OS4xNkgzNy44OXYzLjI5Wm0xMC4yLTUuNjFWODkuNUg0MS4wNmExNi40NCwxNi40NCwwLDAsMS0xLjM3LDcuMzRaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzUuMzUgLTMwLjYyKSIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTUyLjg5LDk5LjE2di0xMmgyLjY0djMuNjNoMi45YzIuOTMsMCw0LjgzLDEuNjQsNC44Myw0LjE4QTQsNCwwLDAsMSw2Miw5OGE0LjgyLDQuODIsMCwwLDEtMy40NiwxLjE3Wm0yLjY0LTIuMjJoMi42MWMxLjUzLDAsMi40Ni0uNzYsMi40Ni0ycy0uOS0yLTIuNDYtMkg1NS41M1ptOS40MSwyLjIydi0xMmgyLjY0djEyWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTM1LjM1IC0zMC42MikiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik03My42MSw4Ny4xOGwyLjgyLDMuNzEsMi44Ni0zLjcxaDNMNzgsOTIuODRsNC44Myw2LjMyaC0zbC0zLjM0LTQuMzdMNzMsOTkuMTZoLTNsNC44My02LjI3LTQuMzQtNS43MVoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0zNS4zNSAtMzAuNjIpIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNOTcuMzksOTYuOTR2MmEyLjU2LDIuNTYsMCwwLDEtMS41NC4zOSwyLjMsMi4zLDAsMCwxLTIuNTEtMS43MSw1LjU4LDUuNTgsMCwwLDEtNC40MSwxLjg1LDQuODUsNC44NSwwLDAsMS0zLjIyLTEuMDcsMy42MiwzLjYyLDAsMCwxLTEuMjctMywzLjQyLDMuNDIsMCwwLDEsMS4zOS0yLjkzLDUuNDUsNS40NSwwLDAsMSwzLjQxLTEsNy43OCw3Ljc4LDAsMCwxLDMuODMuOTN2LS42NmMwLTEuNzMtMS4xNy0yLjYxLTMuNTEtMi42MWE3LjE1LDcuMTUsMCwwLDAtMy43OCwxLjA3Vjg3Ljg5YTguNTQsOC41NCwwLDAsMSw0LjM3LTFjMy4zMSwwLDUuNTMsMS42Niw1LjUzLDQuNTl2NC40NmMwLC43Ni40MiwxLjIsMSwxLjJBMS40MSwxLjQxLDAsMCwwLDk3LjM5LDk2Ljk0Wk05My4wNyw5NC4zYTYuNDYsNi40NiwwLDAsMC0zLjE5LS44NWMtMS43NiwwLTIuODEuNjgtMi44MSwxLjg1czEuMDUsMS45MSwyLjU5LDEuOTFhNC44Niw0Ljg2LDAsMCwwLDMuNDEtMS40NFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0zNS4zNSAtMzAuNjIpIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTAwLDk5LjE2di0xMmgyLjY0djQuNjhoNi4wN1Y4Ny4xOGgyLjY0djEyaC0yLjY0di01aC02LjA3djVaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzUuMzUgLTMwLjYyKSIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTExNS4xMSw5OS4xNnYtMTJoMi42M1Y5NS4zbDYuNDYtOC4xMmgyLjQ3djEySDEyNFY5MWwtNi40Niw4LjE1WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTM1LjM1IC0zMC42MikiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xMzEuMjgsODguNjdhNS44NSw1Ljg1LDAsMCwxLDQuNDQtMS44MSw1LjA5LDUuMDksMCwwLDEsMy4xNSwxLDYuMzQsNi4zNCwwLDAsMSwyLjUzLDUuNDF2LjY5aC05LjE3Yy4zMiwyLDIuMDgsMy4yMiw0LjUxLDMuMjJhNy40LDcuNCwwLDAsMCwzLjg2LTEuMDhWOTguM2E3LjQ3LDcuNDcsMCwwLDEtNC40MiwxLjE3LDYuNzMsNi43MywwLDAsMS00LjctMS43NSw1LjkyLDUuOTIsMCwwLDEtMS45MS00LjU2QTYuMjMsNi4yMywwLDAsMSwxMzEuMjgsODguNjdabTcuNDcsMy4yN2EzLDMsMCwwLDAtLjg2LTIsMywzLDAsMCwwLTIuMjktLjg4LDMuMiwzLjIsMCwwLDAtMy4zNCwyLjg2WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTM1LjM1IC0zMC42MikiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNDUuODIsOTMuNjJWOTEuMjVoMTEuNTR2Mi4zN1oiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0zNS4zNSAtMzAuNjIpIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMzYuMTUsMTE4Ljcxdi0yLjNhNi43MSw2LjcxLDAsMCwwLDMuNC45M2MyLjE0LDAsMy44NS0xLjIsNC4xNC0zaC01di0yLjEyaDVjLS4zOS0xLjc4LTItMi44OC00LjE0LTIuODhhNi42OCw2LjY4LDAsMCwwLTMuMTUuNzh2LTIuMjlhNy42Miw3LjYyLDAsMCwxLDMuNTYtLjgsNi40Miw2LjQyLDAsMCwxLDQuNTYsMS43NSw1Ljk0LDUuOTQsMCwwLDEsMS44OCw0LjUyLDYsNiwwLDAsMS0xLjg4LDQuNTZBNi4zNyw2LjM3LDAsMCwxLDQwLDExOS42Niw3LjUzLDcuNTMsMCwwLDEsMzYuMTUsMTE4LjcxWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTM1LjM1IC0zMC42MikiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01MS42MiwxMTkuMzR2LTkuNjZoLTR2LTIuMzJINTguMjh2Mi4zMmgtNHY5LjY2WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTM1LjM1IC0zMC42MikiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik02MS40NiwxMTcuODNhNi4zMSw2LjMxLDAsMCwxLDAtOSw3LDcsMCwwLDEsOS40NCwwLDYsNiwwLDAsMSwxLjg1LDQuNDYsNi4xMSw2LjExLDAsMCwxLTEuODUsNC40OSw3LDcsMCwwLDEtOS40NCwwWk02OSwxMTYuMTlhNC4xMyw0LjEzLDAsMCwwLDAtNS42OCwzLjc4LDMuNzgsMCwwLDAtMi44LTEuMTUsNCw0LDAsMCwwLTIuODMsNi44Myw0LDQsMCwwLDAsNS42MywwWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTM1LjM1IC0zMC42MikiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik04MC43OCwxMTkuMzRsNS43MS02LjQyLTUtNS41NmgzLjFsNC4xOSw0LjY5di00LjY5aDIuNjR2NC42OWw0LjItNC42OWgzLjA5bC01LjA3LDUuNTYsNS43Niw2LjQySDk2LjFMOTEuMzksMTE0djUuMzRIODguNzVWMTE0TDg0LDExOS4zNFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0zNS4zNSAtMzAuNjIpIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTAxLjg4LDExOS4zNHYtMTJoMi42NHY4LjEzbDYuNDYtOC4xM2gyLjQ2djEyaC0yLjYzdi04LjE1bC02LjQ2LDguMTVaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzUuMzUgLTMwLjYyKSIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTExNi42NywxMTguOHYtMi4zOWE5LjY1LDkuNjUsMCwwLDAsNC4xOSwxYzIuMDgsMCwzLjM3LS42NCwzLjM3LTEuNzNzLS44OC0xLjUyLTIuNjQtMS41MmgtMi4yMlYxMTJoMi4yMmMxLjQ5LDAsMi4yNS0uNDQsMi4yNS0xLjMxcy0xLTEuNC0yLjktMS40YTkuOTEsOS45MSwwLDAsMC0zLjkzLjg4di0yLjMxYTEwLjY5LDEwLjY5LDAsMCwxLDQuNDktLjgzLDYuNiw2LjYsMCwwLDEsMy42MS45LDIuNjksMi42OSwwLDAsMSwxLjQ0LDIuMzIsMi41NiwyLjU2LDAsMCwxLTEuODMsMi42MywyLjg5LDIuODksMCwwLDEsMi4yOSwyLjk1LDMuMjQsMy4yNCwwLDAsMS0xLjU5LDIuNzYsNy4zNyw3LjM3LDAsMCwxLTQuMTksMUExMC42OSwxMC42OSwwLDAsMSwxMTYuNjcsMTE4LjhaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzUuMzUgLTMwLjYyKSIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTEzMC4wOSwxMTkuMzR2LTEyaDIuNjN2NC42OWg2LjA3di00LjY5aDIuNjR2MTJoLTIuNjR2LTVoLTYuMDd2NVoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0zNS4zNSAtMzAuNjIpIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTQ1LjE5LDExOS4zNHYtMTJoMi42M1YxMTFoMy40NGMyLjkzLDAsNC44MywxLjYzLDQuODMsNC4xN2E0LDQsMCwwLDEtMS4yNCwzLDQuODYsNC44NiwwLDAsMS0zLjQ3LDEuMTdabTIuNjMtMi4yMkgxNTFjMS41NCwwLDIuNDYtLjc2LDIuNDYtMnMtLjktMi0yLjQ2LTJoLTMuMTVaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzUuMzUgLTMwLjYyKSIvPjxjaXJjbGUgY2xhc3M9ImNscy0yIiBjeD0iMTA1LjgyIiBjeT0iMzAuNjYiIHI9IjUuMTQiLz48Y2lyY2xlIGNsYXNzPSJjbHMtMSIgY3g9IjUuOTciIGN5PSI1LjQyIiByPSI1Ii8+PHJlY3QgY2xhc3M9ImNscy0xIiB4PSIxNy40NyIgd2lkdGg9IjkiIGhlaWdodD0iNDcuNSIvPjxyZWN0IGNsYXNzPSJjbHMtMSIgeD0iMS40NyIgeT0iMTQiIHdpZHRoPSI5IiBoZWlnaHQ9IjMzLjUiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNTguNjIsNjAuNjNhMTcuNDksMTcuNDksMCwxLDAtOSwxNS45MnYyLjU3aDlWNjAuNjNaTTE0MS4xNyw2OS41YTguMjMsOC4yMywwLDEsMSw4LjIzLTguMjJBOC4yMyw4LjIzLDAsMCwxLDE0MS4xNyw2OS41WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTM1LjM1IC0zMC42MikiLz48cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik0xMDMuMzIsNDMuNTFhMTQuNDIsMTQuNDIsMCwwLDAtMTAsNEExNC40OCwxNC40OCwwLDAsMCw2OC44Miw1OFY3OC4xMmg5VjU4YTUuNSw1LjUsMCwxLDEsMTEsMFY3OC4xMmg5VjU4YTUuNSw1LjUsMCwxLDEsMTEsMFY3OC4xMmg5VjU4QTE0LjUyLDE0LjUyLDAsMCwwLDEwMy4zMiw0My41MVoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0zNS4zNSAtMzAuNjIpIi8+PC9zdmc+" alt="Ilma"></div>
+<div class="project-meta"><span>Проект № 42</span></div></div></header>
+<div class="container">
+<header class="intro"><div><h1>Техническое задание</h1>
+<p>На проектирование систем вентиляции, кондиционирования и увлажнения</p></div></header>
+<div class="workspace"><aside><nav aria-label="Разделы технического задания"><h2>Разделы формы</h2><a href="#object" aria-current="location">
+    <span class="nav-index" aria-hidden="true">•</span>Заказчик и объект</a><a href="#general" >
+    <span class="nav-index" aria-hidden="true">01</span>Общие данные</a><a href="#ventilation" >
+    <span class="nav-index" aria-hidden="true">02</span>Вентиляция</a><a href="#conditioning" >
+    <span class="nav-index" aria-hidden="true">03</span>Кондиционирование</a><a href="#humidification" >
+    <span class="nav-index" aria-hidden="true">04</span>Увлажнение</a></nav></aside>
+<main><form id="form" data-project-id="42" data-preview="true">
+<input type="hidden" name="token" value="">
+<section class="panel" id="object" aria-labelledby="heading-object">
+    <header class="panel-head"><span class="contact-icon" aria-hidden="true"></span>
+      <h2 id="heading-object">Заказчик и объект</h2></header>
+    <div class="panel-body"><div class="field-grid"><label class="form-field" data-field="customer"><span class="field-label">ФИО заказчика</span><input name="customer" autocomplete="name"></label><label class="form-field" data-field="phone"><span class="field-label">Телефон</span><input name="phone" type="tel" autocomplete="tel"></label><label class="form-field" data-field="email"><span class="field-label">Электронная почта</span><input name="email" type="email" autocomplete="email"></label><label class="form-field" data-field="address"><span class="field-label">Адрес объекта</span><input name="address" autocomplete="street-address"></label><label class="form-field" data-field="stage"><span class="field-label">Стадия готовности объекта</span><input name="stage" type="text"></label></div></div>
+  </section>
+<section class="panel" id="general" aria-labelledby="heading-general">
+    <header class="panel-head"><span class="section-number">01</span>
+      <h2 id="heading-general">Общие данные</h2></header>
+    <div class="panel-body"><h3>Параметры объекта</h3><div class="field-grid"><label class="form-field" data-field="1.1"><span class="field-label"><span class="field-number">1.1</span> Дизайн-проект</span><span class="field-select"><select name="1.1"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="1.2"><span class="field-label"><span class="field-number">1.2</span> Тип объекта</span><span class="field-select"><select name="1.2"><option value="">Выберите вариант</option><option value="Дом">Дом</option><option value="Квартира">Квартира</option><option value="Офис">Офис</option></select></span></label><label class="form-field" data-field="1.3"><span class="field-label"><span class="field-number">1.3</span> Площадь</span><span class="field-measure"><input name="1.3" type="text"><span class="field-unit">м²</span></span></label><label class="form-field" data-field="1.4"><span class="field-label"><span class="field-number">1.4</span> Количество этажей</span><input name="1.4" type="text"></label></div><h3>Конструкции и высоты</h3><div class="field-grid"><label class="form-field" data-field="1.5"><span class="field-label"><span class="field-number">1.5</span> Материал стен</span><span class="field-select"><select name="1.5"><option value="">Выберите вариант</option><option value="Каркас">Каркас</option><option value="Клееный брус">Клееный брус</option><option value="Керамоблок">Керамоблок</option><option value="Газоблок">Газоблок</option><option value="Кирпич">Кирпич</option><option value="Монолит">Монолит</option></select></span></label><label class="form-field" data-field="1.5.1"><span class="field-label"><span class="field-number">1.5.1</span> Толщина стен</span><span class="field-measure"><input name="1.5.1" type="text"><span class="field-unit">мм</span></span></label><label class="form-field" data-field="1.6"><span class="field-label"><span class="field-number">1.6</span> Материал перегородок</span><span class="field-select"><select name="1.6"><option value="">Выберите вариант</option><option value="Каркас">Каркас</option><option value="Клееный брус">Клееный брус</option><option value="Керамоблок">Керамоблок</option><option value="Газоблок">Газоблок</option><option value="Кирпич">Кирпич</option><option value="Монолит">Монолит</option></select></span></label><label class="form-field" data-field="1.6.1"><span class="field-label"><span class="field-number">1.6.1</span> Толщина перегородок</span><span class="field-measure"><input name="1.6.1" type="text"><span class="field-unit">мм</span></span></label><label class="form-field" data-field="1.7"><span class="field-label"><span class="field-number">1.7</span> Материал и толщина перекрытий</span><input name="1.7" type="text"></label><label class="form-field" data-field="1.8"><span class="field-label"><span class="field-number">1.8</span> Чердак</span><span class="field-select"><select name="1.8"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option><option value="Тёплый">Тёплый</option><option value="Холодный">Холодный</option></select></span></label><label class="form-field" data-field="1.9"><span class="field-label"><span class="field-number">1.9</span> Утепление кровли</span><input name="1.9" type="text"></label><label class="form-field" data-field="1.10"><span class="field-label"><span class="field-number">1.10</span> Высота этажей</span><span class="field-measure"><input name="1.10" type="text"><span class="field-unit">м</span></span></label><label class="form-field" data-field="1.11"><span class="field-label"><span class="field-number">1.11</span> Высотная отметка чистового потолка</span><span class="field-measure"><input name="1.11" type="text"><span class="field-unit">м</span></span></label></div><h3>Исходные данные и инженерные условия</h3><div class="field-grid"><label class="form-field" data-field="1.12"><span class="field-label"><span class="field-number">1.12</span> Исходники проекта</span><span class="field-select"><select name="1.12"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="1.13"><span class="field-label"><span class="field-number">1.13</span> Проект КД</span><span class="field-select"><select name="1.13"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="1.14"><span class="field-label"><span class="field-number">1.14</span> Тип отопления</span><input name="1.14" type="text"></label><label class="form-field" data-field="1.15"><span class="field-label"><span class="field-number">1.15</span> Постоянное проживание, человек</span><input name="1.15" type="text"></label><label class="form-field" data-field="1.16"><span class="field-label"><span class="field-number">1.16</span> Стабилизатор</span><span class="field-select"><select name="1.16"><option value="">Выберите вариант</option><option value="Общедомовой">Общедомовой</option><option value="Отдельный на установку">Отдельный на установку</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="1.17"><span class="field-label"><span class="field-number">1.17</span> Планы светильников</span><span class="field-select"><select name="1.17"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="1.18"><span class="field-label"><span class="field-number">1.18</span> Трековые светильники</span><span class="field-select"><select name="1.18"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="1.19"><span class="field-label"><span class="field-number">1.19</span> Точка отвода конденсата</span><input name="1.19" type="text"></label><label class="form-field" data-field="1.20"><span class="field-label"><span class="field-number">1.20</span> Зазор под дверью 10–15 мм</span><span class="field-select"><select name="1.20"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label></div><h3>Окна, потолки и коммуникации</h3><div class="field-grid"><label class="form-field" data-field="1.21"><span class="field-label"><span class="field-number">1.21</span> Мансардные окна</span><span class="field-select"><select name="1.21"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="1.22"><span class="field-label"><span class="field-number">1.22</span> Материал потолка</span><span class="field-select"><select name="1.22"><option value="">Выберите вариант</option><option value="Натяжной ПВХ">Натяжной ПВХ</option><option value="Натяжной ткань">Натяжной ткань</option><option value="Гипсокартон">Гипсокартон</option></select></span></label><label class="form-field" data-field="1.23"><span class="field-label"><span class="field-number">1.23</span> Допустимые опуски потолка</span><span class="field-measure"><input name="1.23" type="text"><span class="field-unit">мм</span></span></label><label class="form-field" data-field="1.24"><span class="field-label"><span class="field-number">1.24</span> Дымоход котла</span><span class="field-select"><select name="1.24"><option value="">Выберите вариант</option><option value="Коаксиальный в стену">Коаксиальный в стену</option><option value="На кровлю">На кровлю</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="1.25"><span class="field-label"><span class="field-number">1.25</span> Септик</span><span class="field-select"><select name="1.25"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="1.26"><span class="field-label"><span class="field-number">1.26</span> Сторона света приточной решётки</span><span class="field-select"><select name="1.26"><option value="">Выберите вариант</option><option value="Север">Север</option><option value="Юг">Юг</option><option value="Другая">Другая</option></select></span></label><label class="form-field" data-field="1.27"><span class="field-label"><span class="field-number">1.27</span> Входное напряжение</span><span class="field-select"><select name="1.27"><option value="">Выберите вариант</option><option value="220 В">220 В</option><option value="380 В">380 В</option></select></span></label><label class="form-field" data-field="1.28"><span class="field-label"><span class="field-number">1.28</span> Входная мощность</span><span class="field-measure"><input name="1.28" type="text"><span class="field-unit">кВт</span></span></label></div><h3><small>1.29</small> Помещения</h3>
+    <div class="room-table">
+      <div class="room-head" aria-hidden="true"><span>Этаж</span><span>Назначение</span><span>Человек</span><span>Комментарий</span></div>
+      <div id="roomRows"><div class="room-row"><label><span>Этаж</span><input aria-label="Этаж"></label><label><span>Назначение</span><input aria-label="Назначение"></label><label><span>Человек</span><input aria-label="Человек" type="number" min="0" step="1"></label><label><span>Комментарий</span><input aria-label="Комментарий"></label><button type="button" class="remove" aria-label="Удалить помещение">×</button></div></div>
+    </div>
+    <template id="roomTemplate"><div class="room-row"><label><span>Этаж</span><input aria-label="Этаж"></label><label><span>Назначение</span><input aria-label="Назначение"></label><label><span>Человек</span><input aria-label="Человек" type="number" min="0" step="1"></label><label><span>Комментарий</span><input aria-label="Комментарий"></label><button type="button" class="remove" aria-label="Удалить помещение">×</button></div></template>
+    <button class="room-add" type="button" id="addRoom">+ Добавить помещение</button></div>
+  </section><section class="panel" id="ventilation" aria-labelledby="heading-ventilation">
+    <header class="panel-head"><span class="section-number">02</span>
+      <h2 id="heading-ventilation">Вентиляция</h2></header>
+    <div class="panel-body"><h3>Установка и управление</h3><div class="field-grid"><label class="form-field" data-field="2.1"><span class="field-label"><span class="field-number">2.1</span> Тип системы вентиляции</span><span class="field-select"><select name="2.1"><option value="">Выберите вариант</option><option value="Приточная">Приточная</option><option value="Вытяжная">Вытяжная</option><option value="Приточно-вытяжная">Приточно-вытяжная</option></select></span></label><label class="form-field" data-field="2.1.1"><span class="field-label"><span class="field-number">2.1.1</span> Рекуператор</span><span class="field-select"><select name="2.1.1"><option value="">Выберите вариант</option><option value="Роторный">Роторный</option><option value="Пластинчатый алюминиевый">Пластинчатый алюминиевый</option><option value="Энтальпийный">Энтальпийный</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="2.2"><span class="field-label"><span class="field-number">2.2</span> Установка, предполагаемая модель</span><input name="2.2" type="text"></label><label class="form-field" data-field="2.3"><span class="field-label"><span class="field-number">2.3</span> Котельная</span><span class="field-select"><select name="2.3"><option value="">Выберите вариант</option><option value="Газовая">Газовая</option><option value="Электрическая">Электрическая</option><option value="Другая">Другая</option></select></span></label><label class="form-field" data-field="2.4"><span class="field-label"><span class="field-number">2.4</span> Помещение для оборудования</span><input name="2.4" type="text"></label><label class="form-field" data-field="2.5"><span class="field-label"><span class="field-number">2.5</span> Способ монтажа установки</span><span class="field-select"><select name="2.5"><option value="">Выберите вариант</option><option value="Настенный">Настенный</option><option value="Потолочный">Потолочный</option><option value="Напольный">Напольный</option></select></span></label><label class="form-field" data-field="2.6"><span class="field-label"><span class="field-number">2.6</span> Пульт</span><span class="field-select"><select name="2.6"><option value="">Выберите вариант</option><option value="Без пульта">Без пульта</option><option value="Настенный">Настенный</option></select></span></label></div><h3>Воздухообмен и режимы</h3><div class="field-grid"><label class="form-field" data-field="2.7"><span class="field-label"><span class="field-number">2.7</span> Подача воздуха с улицы</span><span class="field-select"><select name="2.7"><option value="">Выберите вариант</option><option value="Клапан OutIn">Клапан OutIn</option><option value="Аэратор на кровле">Аэратор на кровле</option><option value="Решётка на стене">Решётка на стене</option></select></span></label><label class="form-field" data-field="2.8"><span class="field-label"><span class="field-number">2.8</span> Выброс воздуха на улицу</span><span class="field-select"><select name="2.8"><option value="">Выберите вариант</option><option value="Клапан OutIn">Клапан OutIn</option><option value="Аэратор на кровле">Аэратор на кровле</option><option value="Решётка на стене">Решётка на стене</option></select></span></label><label class="form-field" data-field="2.9"><span class="field-label"><span class="field-number">2.9</span> Режим вентиляции</span><span class="field-select"><select name="2.9"><option value="">Выберите вариант</option><option value="Пониженный 30%">Пониженный 30%</option><option value="Стандартный 50%">Стандартный 50%</option><option value="Усиленный 100%">Усиленный 100%</option></select></span></label><label class="form-field" data-field="2.10"><span class="field-label"><span class="field-number">2.10</span> Догрев воздуха</span><span class="field-select"><select name="2.10"><option value="">Выберите вариант</option><option value="Электрический">Электрический</option><option value="Водяной">Водяной</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="2.11"><span class="field-label"><span class="field-number">2.11</span> Помещения для курения</span><input name="2.11" type="text"></label><label class="form-field" data-field="2.12"><span class="field-label"><span class="field-number">2.12</span> Камин</span><span class="field-select"><select name="2.12"><option value="">Выберите вариант</option><option value="Открытая топка">Открытая топка</option><option value="Закрытая топка">Закрытая топка</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="2.13"><span class="field-label"><span class="field-number">2.13</span> Переключатель режима камина</span><span class="field-select"><select name="2.13"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="2.14"><span class="field-label"><span class="field-number">2.14</span> Дополнительные датчики</span><input name="2.14" type="text"></label></div><h3>Вытяжка и дополнительные помещения</h3><div class="field-grid"><label class="form-field" data-field="2.15"><span class="field-label"><span class="field-number">2.15</span> Кухонная вытяжка</span><span class="field-select"><select name="2.15"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="2.16"><span class="field-label"><span class="field-number">2.16</span> Воздуховоды</span><span class="field-select"><select name="2.16"><option value="">Выберите вариант</option><option value="Стандартная">Стандартная</option><option value="Островная">Островная</option><option value="Гибкие 75 мм">Гибкие 75 мм</option><option value="Оцинкованная сталь">Оцинкованная сталь</option><option value="В столешнице">В столешнице</option></select></span></label><label class="form-field" data-field="2.17"><span class="field-label"><span class="field-number">2.17</span> Газовая вентиляция</span><span class="field-select"><select name="2.17"><option value="">Выберите вариант</option><option value="Котельная">Котельная</option><option value="Кухня">Кухня</option><option value="Наружная">Наружная</option><option value="Внутренняя">Внутренняя</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="2.18"><span class="field-label"><span class="field-number">2.18</span> Вентиляция дополнительных помещений</span><input name="2.18" type="text"></label><label class="form-field" data-field="2.19"><span class="field-label"><span class="field-number">2.19</span> Дополнительный аэратор на кровле</span><span class="field-select"><select name="2.19"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label></div><h3>Кровля и комплектующие</h3><div class="field-grid"><label class="form-field" data-field="2.20"><span class="field-label"><span class="field-number">2.20</span> Тип кровли</span><input name="2.20" type="text"></label><label class="form-field" data-field="2.21"><span class="field-label"><span class="field-number">2.21</span> Наружный комбинированный клапан</span><span class="field-select"><select name="2.21"><option value="">Выберите вариант</option><option value="Классический">Классический</option><option value="Vario">Vario</option><option value="Vilpe">Vilpe</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="2.22"><span class="field-label"><span class="field-number">2.22</span> Цвет наружного клапана</span><input name="2.22" type="text"></label><label class="form-field" data-field="2.23"><span class="field-label"><span class="field-number">2.23</span> Подключение установки к клапану</span><span class="field-select"><select name="2.23"><option value="">Выберите вариант</option><option value="Оцинкованная труба">Оцинкованная труба</option><option value="AIRGLASS">AIRGLASS</option><option value="Труба ISO">Труба ISO</option><option value="Стандартное">Стандартное</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="2.24"><span class="field-label"><span class="field-number">2.24</span> Диффузоры</span><span class="field-select"><select name="2.24"><option value="">Выберите вариант</option><option value="Щелевые">Щелевые</option><option value="Круглые">Круглые</option><option value="Другое">Другое</option></select></span></label><label class="form-field" data-field="2.25"><span class="field-label"><span class="field-number">2.25</span> Дополнительный шумоглушитель на улицу</span><span class="field-select"><select name="2.25"><option value="">Выберите вариант</option><option value="На приток">На приток</option><option value="На вытяжку">На вытяжку</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="2.26"><span class="field-label"><span class="field-number">2.26</span> Собаки больших пород</span><span class="field-select"><select name="2.26"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="2.27"><span class="field-label"><span class="field-number">2.27</span> Кошки</span><span class="field-select"><select name="2.27"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label><label class="form-field" data-field="2.28"><span class="field-label"><span class="field-number">2.28</span> Утепление приточных воздуховодов</span><span class="field-select"><select name="2.28"><option value="">Выберите вариант</option><option value="Да">Да</option><option value="Нет">Нет</option></select></span></label></div></div>
+  </section><section class="panel" id="conditioning" aria-labelledby="heading-conditioning">
+    <header class="panel-head"><span class="section-number">03</span>
+      <h2 id="heading-conditioning">Кондиционирование</h2></header>
+    <div class="panel-body"><div class="field-grid"><label class="form-field wide" data-field="3.1"><span class="field-label"><span class="field-number">3.1</span> Помещения и предварительное расположение блоков</span><textarea name="3.1" rows="3"></textarea></label><fieldset class="form-field form-field--multi" data-field="3.2">
+      <legend class="field-label"><span class="field-number">3.2</span> Тип блоков</legend>
+      <div class="field-options"><label class="field-option"><input type="checkbox" name="3.2" value="Настенные"><span>Настенные</span></label><label class="field-option"><input type="checkbox" name="3.2" value="Канальные"><span>Канальные</span></label><label class="field-option"><input type="checkbox" name="3.2" value="Кассетные"><span>Кассетные</span></label></div>
+    </fieldset><fieldset class="form-field form-field--multi" data-field="3.3">
+      <legend class="field-label"><span class="field-number">3.3</span> Система</legend>
+      <div class="field-options"><label class="field-option"><input type="checkbox" name="3.3" value="Сплит"><span>Сплит</span></label><label class="field-option"><input type="checkbox" name="3.3" value="Мультисплит"><span>Мультисплит</span></label><label class="field-option"><input type="checkbox" name="3.3" value="VRF/VRV"><span>VRF/VRV</span></label></div>
+    </fieldset><fieldset class="form-field form-field--multi" data-field="3.4">
+      <legend class="field-label"><span class="field-number">3.4</span> Пульт</legend>
+      <div class="field-options"><label class="field-option"><input type="checkbox" name="3.4" value="Беспроводной"><span>Беспроводной</span></label><label class="field-option"><input type="checkbox" name="3.4" value="Проводной"><span>Проводной</span></label></div>
+    </fieldset><fieldset class="form-field form-field--multi" data-field="3.5">
+      <legend class="field-label"><span class="field-number">3.5</span> Отвод конденсата</legend>
+      <div class="field-options"><label class="field-option"><input type="checkbox" name="3.5" value="На улицу"><span>На улицу</span></label><label class="field-option"><input type="checkbox" name="3.5" value="В канализацию"><span>В канализацию</span></label></div>
+    </fieldset><fieldset class="form-field form-field--multi" data-field="3.6">
+      <legend class="field-label"><span class="field-number">3.6</span> Расположение наружного блока</legend>
+      <div class="field-options"><label class="field-option"><input type="checkbox" name="3.6" value="На стене"><span>На стене</span></label><label class="field-option"><input type="checkbox" name="3.6" value="На отметке"><span>На отметке</span></label><label class="field-option"><input type="checkbox" name="3.6" value="На участке"><span>На участке</span></label></div>
+    </fieldset></div></div>
+  </section><section class="panel" id="humidification" aria-labelledby="heading-humidification">
+    <header class="panel-head"><span class="section-number">04</span>
+      <h2 id="heading-humidification">Увлажнение</h2></header>
+    <div class="panel-body"><div class="field-grid"><label class="form-field" data-field="4.1"><span class="field-label"><span class="field-number">4.1</span> Тип</span><span class="field-select"><select name="4.1"><option value="">Выберите вариант</option><option value="В вентиляции">В вентиляции</option><option value="Форсуночное">Форсуночное</option></select></span></label><label class="form-field" data-field="4.2"><span class="field-label"><span class="field-number">4.2</span> Монтаж</span><span class="field-select"><select name="4.2"><option value="">Выберите вариант</option><option value="Стандартный">Стандартный</option><option value="Скрытый">Скрытый</option></select></span></label><label class="form-field" data-field="4.3"><span class="field-label"><span class="field-number">4.3</span> Помещения с датчиками</span><input name="4.3" type="text"></label></div></div>
+  </section>
+<footer class="submit-panel"><p>К техническому заданию приложите планировки объекта с пометками.</p>
+<button type="submit">Проверить заполнение</button>
+<div id="message" role="status" aria-live="polite"></div></footer>
+</form></main></div></div>
+<script>(() => {
+  const form = document.getElementById('form');
+  const roomRows = document.getElementById('roomRows');
+  const roomTemplate = document.getElementById('roomTemplate');
+  const addRoom = document.getElementById('addRoom');
+  const message = document.getElementById('message');
+  const submitButton = form.querySelector('button[type="submit"]');
+
+  const links = [...document.querySelectorAll('nav a[href^="#"]')];
+  const sections = links.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
+  let clickedSection;
+  let frame;
+
+  function markSection(id) {
+    for (const link of links) {
+      if (link.hash.slice(1) === id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
+  function updateNavigation() {
+    frame = undefined;
+    if (!sections.length || clickedSection) return;
+    let active = sections[0];
+    for (const section of sections) {
+      const offset = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+      if (section.getBoundingClientRect().top > offset + 8) break;
+      active = section;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+      active = sections[sections.length - 1];
+    }
+    markSection(active.id);
+  }
+
+  for (const link of links) {
+    link.addEventListener('click', () => {
+      clickedSection = link.hash.slice(1);
+      markSection(clickedSection);
+    });
+  }
+  function queueNavigation() {
+    if (frame === undefined) frame = requestAnimationFrame(updateNavigation);
+  }
+  function resumeScrollTracking() {
+    clickedSection = undefined;
+    queueNavigation();
+  }
+  for (const event of ['pointerdown', 'wheel', 'touchstart', 'keydown']) {
+    window.addEventListener(event, resumeScrollTracking, { passive: true });
+  }
+  window.addEventListener('scroll', queueNavigation, { passive: true });
+  window.addEventListener('resize', resumeScrollTracking);
+  updateNavigation();
+
+  addRoom.addEventListener('click', () => {
+    const fragment = roomTemplate.content.cloneNode(true);
+    const firstInput = fragment.querySelector('input');
+    roomRows.append(fragment);
+    firstInput.focus();
+  });
+  roomRows.addEventListener('click', event => {
+    const removeButton = event.target.closest('button.remove');
+    if (!removeButton) return;
+    const row = removeButton.closest('.room-row');
+    const adjacent = row.nextElementSibling || row.previousElementSibling;
+    row.remove();
+    (adjacent?.querySelector('input') || addRoom).focus();
+  });
+
+  function collectAnswers() {
+    const data = new FormData(form);
+    const answers = {};
+    for (const key of new Set(data.keys())) {
+      if (key === 'token') continue;
+      const values = data.getAll(key).map(value => value.trim()).filter(Boolean);
+      if (!values.length) continue;
+      const control = form.querySelector('[name="' + CSS.escape(key) + '"]');
+      answers[key] = control.type === 'checkbox' ? values : values[0];
+    }
+    answers['1.29'] = [...roomRows.querySelectorAll('.room-row')]
+      .map(row => [...row.querySelectorAll('input')].map(input => input.value.trim()))
+      .filter(values => values.some(Boolean));
+    return answers;
+  }
+
+  function showMessage(text) {
+    message.textContent = text;
+    message.tabIndex = -1;
+    message.focus();
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submitButton.disabled) return;
+    if (form.dataset.preview === 'true') {
+      showMessage('Это предпросмотр. Для отправки ТЗ откройте ссылку из бота.');
+      return;
+    }
+
+    submitButton.disabled = true;
+    message.textContent = 'Отправляем ТЗ…';
+    try {
+      const response = await fetch('/forms/' + form.dataset.projectId, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + form.elements.namedItem('token').value,
+        },
+        body: JSON.stringify({ answers: collectAnswers() }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) throw new Error(result.error || 'Не удалось отправить ТЗ.');
+      for (const control of form.elements) control.disabled = true;
+      showMessage('ТЗ отправлено. Чек-лист передан в тему проекта.');
+    } catch (error) {
+      submitButton.disabled = false;
+      showMessage(error instanceof TypeError ? 'Проверьте соединение и повторите отправку.' : error.message);
+    }
+  });
+})();
+</script></body></html>
