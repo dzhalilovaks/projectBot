@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+db/*.sqlite
+db/*.sqlite-shm
+db/*.sqlite-wal
+db/*.db
+db/*.db-shm
+db/*.db-wal
+*.log
+last-check.json
+tests/tmp-*
